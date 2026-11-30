@@ -19,7 +19,15 @@ This repository is a monorepo with two parts:
 > `static` stub (used by tests/CI) and an `openai` provider for any
 > OpenAI-compatible `/chat/completions` endpoint.
 
-## Why
+> **Wave contributors:** start with a `good first issue` such as
+> [#49](https://github.com/Primex-tech-Future/artificial-intelligence/issues/49)
+> (getting-started tutorial),
+> [#52](https://github.com/Primex-tech-Future/artificial-intelligence/issues/52)
+> (pagination for contract events), or
+> [#37](https://github.com/Primex-tech-Future/artificial-intelligence/issues/37)
+> (SDK retries/timeouts). See [`DRIPS_WAVE.md`](DRIPS_WAVE.md) for the plan.
+
+## Why Stellar
 
 Stellar exposes a lot of machine data (ledgers, accounts, assets, Soroban
 contract events). This project is the home for AI features on top of it:
@@ -64,6 +72,10 @@ ruff check . && ruff format --check .
 Interactive API docs are at `http://127.0.0.1:8000/docs`.
 
 ## Quick start — TypeScript
+
+The SDK is **not yet published** to npm (tracked in
+[#35](https://github.com/Primex-tech-Future/artificial-intelligence/issues/35)).
+Build it from this repository for now:
 
 ```bash
 cd typescript

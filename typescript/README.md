@@ -4,8 +4,14 @@ Typed TypeScript client for the Stellar AI service.
 
 ## Install
 
+> Not yet published to npm (tracked in
+> [#35](https://github.com/Primex-tech-Future/artificial-intelligence/issues/35)).
+> Build from this repository for now:
+
 ```bash
-npm install @primex-tech-future/ai-client
+# from the repository's typescript/ directory
+npm install
+npm run build
 ```
 
 ## Usage

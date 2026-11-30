@@ -1,78 +1,76 @@
-# Drips Wave submission readiness
+# Drips Wave submission readiness — Artificial Intelligence (Stellar intelligence service + SDK)
 
-## Repository
+A Stellar-focused AI service and Python/TypeScript SDKs: it ingests Horizon and
+Soroban RPC data, exposes an OpenAI-compatible analysis API, and scores accounts,
+assets, transactions and contracts for anomalies.
 
-- **Repository:** `Primex-tech-Future/artificial-intelligence`
-- **Default branch:** `main`
-- **License:** MIT
-- **Program:** Stellar Wave (Drips)
+**Readiness in one line:** ready to submit. Checklist complete, service and both
+SDKs run end-to-end with deterministic tests, and a curated set of unassigned
+`Stellar Wave` issues is in place.
 
-## What this project is (scope)
+## Why this fits the Drip / Stellar Wave maintainer program
 
-A toolkit for adding AI features on top of **Stellar / Soroban** data. It is a
-monorepo with two parts:
+- **Stellar-native problem set.** Horizon/Soroban ingestion, decode, anomaly
+  detection and SEP monitoring are real, scoped tasks.
+- **Deterministic core.** An offline `static` provider keeps tests and CI
+  hermetic; the `openai` provider is optional.
+- **Two SDK languages.** Python and TypeScript give contributors a choice of
+  surface without a large blast radius.
 
-- **`python/`** — `stellar-ai`, a FastAPI service and agent core. It reads
-  Stellar Horizon and Soroban RPC data and produces LLM-powered analysis:
-  network health, contract-event decoding, whale-transfer alerts, ledger anomaly
-  flags, and natural-language Q&A.
-- **`typescript/`** — `@primex-tech-future/ai-client`, a typed client/SDK for the
-  service.
+## What is already in place
 
-LLM access is pluggable. Two providers ship today: a deterministic offline
-`static` stub (used by tests and CI) and an `openai` provider that talks to any
-OpenAI-compatible `/chat/completions` endpoint.
+- README, LICENSE, SECURITY, CODE_OF_CONDUCT, CONTRIBUTING, ROADMAP, CHANGELOG,
+  CODEOWNERS, `.editorconfig`, `.gitignore`, Dependabot, CI/security workflows.
+- Bug/feature issue templates and a PR template.
+- Working service, Python SDK, TypeScript SDK, and a test suite in CI.
+- `good first issue`, `help wanted`, `complexity:` and `area:` labels.
 
-### In scope for a Wave
+## Gaps (and how this plan closes them)
 
-- Python service: analyzers, agent loop, providers, rate limiting, error
-  envelope, and observability.
-- Stellar/Soroban data: Horizon and Soroban RPC clients, XDR/event decoding, and
-  anomaly detection.
-- TypeScript SDK: typed client surface, retries/timeouts, streaming, and tests.
-- Documentation, examples, and CI improvements that are genuinely Wave-sized.
-
-### Out of scope (non-goals)
-
-- A hosted SaaS or billing.
-- Training foundation models.
-- Trading, signing, or custody of funds — the service is read-only against
-  Stellar and never holds keys.
-
-## Maintenance evidence
-
-- **CI** (`.github/workflows/ci.yml`): Python 3.11/3.12 matrix with `ruff`
-  lint + format, `pytest` with a **90% coverage gate**, a TypeScript typecheck /
-  build / test job, a security job (`pip-audit`, `bandit`, secret scan), and a
-  Docker build.
-- **Security** (`.github/workflows/security.yml`): secret scan, dependency
-  review on PRs, and CodeQL for Python and TypeScript.
-- **Community files:** `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`,
-  issue templates, pull request template, `CODEOWNERS`, Dependabot, and
-  `.editorconfig`.
-- **Documentation:** `docs/architecture.md`, `docs/errors.md`, `docs/roadmap.md`,
-  plus `RELEASING.md`.
-- **Living backlog:** GitHub issues labelled `area:` and `complexity:` with a
-  curated set of `good first issue` entry points.
+- **Wave label** — the `Stellar Wave` label is added and applied to the curated
+  issues below.
+- **TypeScript SDK install** — the docs no longer claim an npm release; they
+  point to a local build and to [#35](https://github.com/Primex-tech-Future/artificial-intelligence/issues/35)
+  for publishing.
+- **Stellar framing** — README "Why Stellar" section and a "Wave contributors:
+  start here" pointer.
 
 ## Wave issue plan
 
-Issues are written with motivation, scope, acceptance criteria, and a
-verification command. Complexity is labelled `complexity: easy`,
-`complexity: medium`, or `complexity: hard`.
+Curated issues labelled `Stellar Wave`:
 
-- `good first issue` marks genuine entry points (ADRs, a getting-started
-  tutorial, SDK retries/timeouts, SDK test coverage, pagination).
-- `area:` labels route work: `area: providers`, `area: agents`,
-  `area: intelligence`, `area: data`, `area: api`, `area: typescript`,
-  `area: docs`, `area: security`.
-- Assignment is required before starting; one issue per pull request.
+- **Good first issue**
+  - [#49](https://github.com/Primex-tech-Future/artificial-intelligence/issues/49)
+    — Add a getting-started tutorial (`area: docs`, easy)
+  - [#52](https://github.com/Primex-tech-Future/artificial-intelligence/issues/52)
+    — Cursor pagination for the contract-events endpoint (`area: api`)
+  - [#37](https://github.com/Primex-tech-Future/artificial-intelligence/issues/37)
+    — Retries and timeouts for `AiClient` (`area: typescript`, easy)
+- **Stellar intelligence**
+  - [#53](https://github.com/Primex-tech-Future/artificial-intelligence/issues/53)
+    — Detect anomalous contract-event rates and decode failures
+  - [#20](https://github.com/Primex-tech-Future/artificial-intelligence/issues/20)
+    — Monitor SEP-1 and SEP-10 endpoints
+  - [#51](https://github.com/Primex-tech-Future/artificial-intelligence/issues/51)
+    — Decode contract events using the contract spec
+- **SDK**
+  - [#39](https://github.com/Primex-tech-Future/artificial-intelligence/issues/39)
+    — Raise TypeScript SDK test coverage
+
+The TypeScript SDK is not yet published to npm; publishing is tracked in
+[#35](https://github.com/Primex-tech-Future/artificial-intelligence/issues/35) and
+is intentionally kept out of the beginner Wave set.
+
+## Maintainer commitments
+
+- New issues triaged and labelled within **2 business days**.
+- Pull requests get a first review within **3 business days**.
+- Every Wave issue carries acceptance criteria and a verification command
+  (`pytest`/`npm test` target or CI job).
+- One issue per pull request; assign yourself before starting.
 
 ## Before submitting
 
-- Link this file in the Drips Wave application.
-- Keep CI green on `main` (the 90% coverage gate is real — do not merge red).
-- Keep the `good first issue` set accurate; close or relabel anything already
-  implemented.
-- Decide the npm scope before publishing `typescript/` (see issue
-  [#35](https://github.com/Primex-tech-Future/artificial-intelligence/issues/35)).
+- Confirm the `Stellar Wave` label is applied to the issues above.
+- Confirm CI is green on `main` for Python and TypeScript.
+- Confirm the README no longer implies a published npm package.
