@@ -9,7 +9,7 @@ description = "AI toolkit for the Stellar/Soroban ecosystem (FastAPI service + a
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "Optimus-Primex" }]
+authors = [{ name = "Primex-tech-Future" }]
 keywords = ["stellar", "soroban", "ai", "llm", "fastapi", "agents"]
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -40,10 +40,10 @@ release = [
 stellar-ai = "stellar_ai.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/Optimus-Primex/artificial-intelligence"
-Repository = "https://github.com/Optimus-Primex/artificial-intelligence"
-Issues = "https://github.com/Optimus-Primex/artificial-intelligence/issues"
-Changelog = "https://github.com/Optimus-Primex/artificial-intelligence/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Primex-tech-Future/artificial-intelligence"
+Repository = "https://github.com/Primex-tech-Future/artificial-intelligence"
+Issues = "https://github.com/Primex-tech-Future/artificial-intelligence/issues"
+Changelog = "https://github.com/Primex-tech-Future/artificial-intelligence/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 package-dir = { "" = "src" }

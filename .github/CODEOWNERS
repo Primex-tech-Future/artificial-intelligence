@@ -1,0 +1,13 @@
+# Default owners for everything in the repository.
+* @Primex-Tech
+
+# Python service and agent core.
+/python/ @Primex-Tech
+
+# TypeScript SDK.
+/typescript/ @Primex-Tech
+
+# Docs, CI, and release tooling.
+/docs/ @Primex-Tech
+/.github/ @Primex-Tech
+README.md @Primex-Tech

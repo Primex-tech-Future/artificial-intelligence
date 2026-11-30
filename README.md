@@ -1,6 +1,6 @@
 # Artificial Intelligence
 
-[![CI](https://github.com/Optimus-Primex/artificial-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/Optimus-Primex/artificial-intelligence/actions/workflows/ci.yml)
+[![CI](https://github.com/Primex-tech-Future/artificial-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/Primex-tech-Future/artificial-intelligence/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![Coverage: 90%+](https://img.shields.io/badge/coverage-90%25%2B-brightgreen)](#)
@@ -229,4 +229,4 @@ docker compose up --build     # http://localhost:8000
 
 ## License
 
-MIT © 2026 Optimus-Primex
+MIT © 2026 Primex-tech-Future

@@ -17,12 +17,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Optimus-Primex/artificial-intelligence.git",
+    "url": "git+https://github.com/Primex-tech-Future/artificial-intelligence.git",
     "directory": "typescript"
   },
-  "homepage": "https://github.com/Optimus-Primex/artificial-intelligence#readme",
+  "homepage": "https://github.com/Primex-tech-Future/artificial-intelligence#readme",
   "bugs": {
-    "url": "https://github.com/Optimus-Primex/artificial-intelligence/issues"
+    "url": "https://github.com/Primex-tech-Future/artificial-intelligence/issues"
   },
   "keywords": [
     "stellar",
