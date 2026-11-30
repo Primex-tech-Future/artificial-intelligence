@@ -1,17 +1,17 @@
-# @optimus-primex/ai-client
+# @primex-tech-future/ai-client
 
 Typed TypeScript client for the Stellar AI service.
 
 ## Install
 
 ```bash
-npm install @optimus-primex/ai-client
+npm install @primex-tech-future/ai-client
 ```
 
 ## Usage
 
 ```ts
-import { AiClient } from "@optimus-primex/ai-client";
+import { AiClient } from "@primex-tech-future/ai-client";
 
 const client = new AiClient("http://127.0.0.1:8000");
 

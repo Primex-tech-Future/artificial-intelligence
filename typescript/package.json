@@ -1,5 +1,5 @@
 {
-  "name": "@optimus-primex/ai-client",
+  "name": "@primex-tech-future/ai-client",
   "version": "0.1.0",
   "description": "TypeScript client for the Stellar AI service",
   "type": "module",

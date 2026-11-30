@@ -65,5 +65,5 @@
 
 ## TypeScript client
 
-`@optimus-primex/ai-client` mirrors the HTTP API with typed request/response
+`@primex-tech-future/ai-client` mirrors the HTTP API with typed request/response
 models and a thin `fetch`-based client.

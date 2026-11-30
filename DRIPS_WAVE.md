@@ -16,7 +16,7 @@ monorepo with two parts:
   Stellar Horizon and Soroban RPC data and produces LLM-powered analysis:
   network health, contract-event decoding, whale-transfer alerts, ledger anomaly
   flags, and natural-language Q&A.
-- **`typescript/`** — `@optimus-primex/ai-client`, a typed client/SDK for the
+- **`typescript/`** — `@primex-tech-future/ai-client`, a typed client/SDK for the
   service.
 
 LLM access is pluggable. Two providers ship today: a deterministic offline

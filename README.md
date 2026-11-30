@@ -11,7 +11,7 @@ This repository is a monorepo with two parts:
 
 - **`python/`** — `stellar-ai`, a FastAPI service and agent core that reads
   Stellar Horizon and Soroban RPC data and produces LLM-powered analysis.
-- **`typescript/`** — `@optimus-primex/ai-client`, a typed client/SDK for the
+- **`typescript/`** — `@primex-tech-future/ai-client`, a typed client/SDK for the
   service.
 
 > Status: early framework with a working end-to-end path. The service, clients,
@@ -73,7 +73,7 @@ npm test
 ```
 
 ```ts
-import { AiClient } from "@optimus-primex/ai-client";
+import { AiClient } from "@primex-tech-future/ai-client";
 
 const client = new AiClient("http://127.0.0.1:8000");
 const health = await client.health();
