@@ -2,7 +2,7 @@
 
 This repository ships two packages:
 
-- `@optimus-primex/ai-client` (TypeScript SDK)
+- `@primex-tech-future/ai-client` (TypeScript SDK)
 - `stellar-ai` (Python service)
 
 Both use Semantic Versioning. Update `CHANGELOG.md` and the package version
@@ -38,7 +38,7 @@ Create the matching GitHub release from the changelog.
 
 ## 3. Publish the TypeScript SDK
 
-Requires membership in the `@optimus-primex` npm organization and an
+Requires membership in the `@primex-tech-future` npm organization and an
 `NPM_TOKEN` with publish access (never commit it):
 
 ```bash
@@ -47,7 +47,7 @@ npm login
 npm publish --access public
 ```
 
-Verify with `npm view @optimus-primex/ai-client version` and install it in a
+Verify with `npm view @primex-tech-future/ai-client version` and install it in a
 clean directory.
 
 ## 4. Publish the Python package

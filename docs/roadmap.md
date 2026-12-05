@@ -21,4 +21,4 @@
 ## Phase 4 — Product surface
 - [ ] Auth + rate limiting
 - [ ] Web dashboard
-- [ ] Published SDK (`@optimus-primex/ai-client`) and container image
+- [ ] Published SDK (`@primex-tech-future/ai-client`) and container image
