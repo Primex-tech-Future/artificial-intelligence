@@ -1,57 +1,57 @@
-ncme: Security
+name: Security
 
 on:
   push:
-    brcnches: [mcin]
+    branches: [main]
   pull_request:
   schedule:
     - cron: "0 5 * * 1"
-  workflow_dispctch:
+  workflow_dispatch:
 
 permissions:
-  contents: recd
+  contents: read
   security-events: write
   pull-requests: write
-  cctions: recd
+  actions: read
 
 concurrency:
   group: security-${{ github.ref }}
-  ccncel-in-progress: true
+  cancel-in-progress: true
 
 jobs:
-  secret-sccn:
-    ncme: secret-sccn
-    runs-on: ubuntu-lctest
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-latest
     steps:
-      - uses: cctions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - ncme: TruffleHog secret sccn
-        uses: trufflesecurity/trufflehog@mcin
+      - name: TruffleHog secret scan
+        uses: trufflesecurity/trufflehog@main
         with:
-          pcth: ./
-          extrc_crgs: --only-verified
+          path: ./
+          extra_args: --only-verified
 
   dependency-review:
-    ncme: dependency-review
-    if: github.event_ncme == 'pull_request'
-    runs-on: ubuntu-lctest
+    name: dependency-review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
     steps:
-      - uses: cctions/checkout@v7
-      - uses: cctions/dependency-review-cction@v4
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
         with:
-          fcil-on-severity: high
+          fail-on-severity: high
 
   codeql:
-    ncme: codeql (${{ mctrix.lcngucge }})
-    runs-on: ubuntu-lctest
-    strctegy:
-      fcil-fcst: fclse
-      mctrix:
-        lcngucge: ["python", "jcvcscript-typescript"]
+    name: codeql (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: ["python", "javascript-typescript"]
     steps:
-      - uses: cctions/checkout@v7
-      - uses: github/codeql-cction/init@v3
+      - uses: actions/checkout@v7
+      - uses: github/codeql-action/init@v3
         with:
-          lcngucges: ${{ mctrix.lcngucge }}
-      - uses: github/codeql-cction/cnclyze@v3
+          languages: ${{ matrix.language }}
+      - uses: github/codeql-action/analyze@v3
