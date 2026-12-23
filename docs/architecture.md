@@ -51,17 +51,19 @@
 
 ## Contract events flow (`/api/v1/contracts/{contract_id}/events`)
 
-1. The route validates the contract id, `start_ledger` and `limit` (`400` on
-   bad input).
-2. `SorobanRpcClient.get_events` sends `{startLedger, filters, limit,
+1. The route validates the contract id, `limit`, and exactly one of
+   `start_ledger` or `cursor` (`400` on bad input or when both are supplied).
+2. `SorobanRpcClient.get_events` sends `{startLedger | cursor, filters, limit,
    xdrFormat}` to Soroban RPC (`502` on RPC failure).
 3. `stellar/events.py` decodes each event's `topic`/`value` XDR and preserves
-   raw fallbacks for malformed payloads.
+   raw fallbacks for malformed payloads; `next_cursor_from_result` reads the
+   RPC `cursor` (falling back to the last event's `pagingToken`).
 4. `analyzers.build_event_metrics` counts events by name/contract, computes
    ledger statistics and failed decodes; `summarise_events` renders a short
    factual summary.
-5. The route returns `{contract_id, start_ledger, latest_ledger, summary,
-   events}`.
+5. The route returns `{contract_id, start_ledger, latest_ledger, next_cursor,
+   summary, events}`. Clients traverse pages by passing each `next_cursor` back
+   as `cursor` until no events remain.
 
 ## TypeScript client
 

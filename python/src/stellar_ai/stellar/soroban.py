@@ -54,21 +54,31 @@ class SorobanRpcClient:
 
     def get_events(
         self,
-        start_ledger: int,
+        start_ledger: int | None = None,
         contract_ids: list[str] | str | None = None,
         limit: int = 100,
         xdr_format: str | None = "base64",
+        cursor: str | None = None,
     ) -> dict | None:
-        """Fetch contract events starting at ``start_ledger``.
+        """Fetch contract events starting at ``start_ledger`` or from ``cursor``.
 
-        ``getEvents`` uses a filter list; when no contract ids are supplied the
-        filter still requests contract events (all contracts).
+        ``start_ledger`` and ``cursor`` are mutually exclusive; exactly one must
+        be supplied. ``getEvents`` uses a filter list; when no contract ids are
+        supplied the filter still requests contract events (all contracts).
         """
 
-        if isinstance(start_ledger, bool) or not isinstance(start_ledger, int):
-            raise ValueError("start_ledger must be an integer")
-        if start_ledger < 1:
-            raise ValueError("start_ledger must be at least 1")
+        if cursor is not None:
+            if not isinstance(cursor, str) or not cursor.strip():
+                raise ValueError("cursor must be a non-empty string")
+            if start_ledger is not None:
+                raise ValueError("cursor and start_ledger are mutually exclusive")
+        else:
+            if start_ledger is None:
+                raise ValueError("either start_ledger or cursor is required")
+            if isinstance(start_ledger, bool) or not isinstance(start_ledger, int):
+                raise ValueError("start_ledger must be an integer")
+            if start_ledger < 1:
+                raise ValueError("start_ledger must be at least 1")
         if isinstance(limit, bool) or not isinstance(limit, int):
             raise ValueError("limit must be an integer")
         if not 1 <= limit <= 200:
@@ -86,10 +96,13 @@ class SorobanRpcClient:
             contract_filter["contractIds"] = ids
 
         params: dict = {
-            "startLedger": start_ledger,
             "filters": [contract_filter],
             "limit": limit,
         }
+        if cursor is not None:
+            params["cursor"] = cursor.strip()
+        else:
+            params["startLedger"] = start_ledger
         if xdr_format:
             params["xdrFormat"] = xdr_format
         return self._call("getEvents", params)

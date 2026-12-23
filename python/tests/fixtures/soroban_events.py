@@ -91,3 +91,23 @@ MALFORMED_EVENT = event(
 
 EVENTS = [CREATED_EVENT, FUNDED_EVENT, RELEASED_EVENT]
 EVENTS_RESULT = {"events": EVENTS, "latestLedger": 105, "oldestLedger": 90}
+
+# Two ordered pages for cursor-based pagination: page 2 starts after the last
+# paging token of page 1, so traversing both yields every event exactly once.
+PAGE_1_EVENTS = [CREATED_EVENT, FUNDED_EVENT]
+PAGE_2_EVENTS = [RELEASED_EVENT]
+PAGE_1_CURSOR = FUNDED_EVENT["pagingToken"]
+PAGE_2_CURSOR = RELEASED_EVENT["pagingToken"]
+PAGE_1_RESULT = {
+    "events": PAGE_1_EVENTS,
+    "latestLedger": 105,
+    "oldestLedger": 90,
+    "cursor": PAGE_1_CURSOR,
+}
+PAGE_2_RESULT = {
+    "events": PAGE_2_EVENTS,
+    "latestLedger": 105,
+    "oldestLedger": 90,
+    "cursor": PAGE_2_CURSOR,
+}
+PAGINATED_RESULTS = {None: PAGE_1_RESULT, PAGE_1_CURSOR: PAGE_2_RESULT}

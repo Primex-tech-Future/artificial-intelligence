@@ -85,6 +85,14 @@ def test_soroban_get_events_params():
     client.get_events(100)
     assert captured["params"]["filters"] == [{"type": "contract"}]
 
+    client.get_events(cursor="  100-1  ", contract_ids="C1", limit=25)
+    assert captured["params"] == {
+        "filters": [{"type": "contract", "contractIds": ["C1"]}],
+        "limit": 25,
+        "cursor": "100-1",
+        "xdrFormat": "base64",
+    }
+
 
 def test_soroban_get_events_validates_arguments():
     client = SorobanRpcClient("https://rpc.example", rpc_call=lambda _m, _p: {})
@@ -98,6 +106,14 @@ def test_soroban_get_events_validates_arguments():
         client.get_events(1, limit=201)
     with pytest.raises(ValueError, match="limit"):
         client.get_events(1, limit="10")
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        client.get_events(100, cursor="100-1")
+    with pytest.raises(ValueError, match="cursor"):
+        client.get_events(cursor="")
+    with pytest.raises(ValueError, match="cursor"):
+        client.get_events(cursor=123)
+    with pytest.raises(ValueError, match="start_ledger or cursor"):
+        client.get_events()
 
 
 def test_soroban_latest_ledger_aliases():
