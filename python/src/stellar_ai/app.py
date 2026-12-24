@@ -136,7 +136,9 @@ def create_app(
         limit: int,
         cursor: str | None = None,
     ):
-        result = agent.soroban.get_events(start_ledger, [contract_id], limit, cursor=cursor)
+        result = agent.soroban.get_events(
+            start_ledger, [contract_id], limit, cursor=cursor
+        )
         decoded = stellar_events.decode_events(result, [contract_id])
         metrics = analyzers.build_event_metrics(
             decoded,
