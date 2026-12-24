@@ -148,7 +148,9 @@ def create_app(
                 for event in decoded
                 if getattr(event, "ledger", None) is not None
             ]
-            metric_start_ledger = min(event_ledgers) if event_ledgers else (latest_ledger or 0)
+            metric_start_ledger = (
+                min(event_ledgers) if event_ledgers else (latest_ledger or 0)
+            )
         metrics = analyzers.build_event_metrics(
             decoded,
             contract_id=contract_id,

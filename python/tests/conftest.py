@@ -127,7 +127,9 @@ def fake_rpc_factory(
                         return {"events": [], "latestLedger": latest_ledger}
                     result = dict(page)
                 else:
-                    result = dict(EVENTS_RESULT if events is None else {"events": events})
+                    result = dict(
+                        EVENTS_RESULT if events is None else {"events": events}
+                    )
                 result.setdefault("latestLedger", latest_ledger)
                 return result
             return {"sequence": latest_ledger}
