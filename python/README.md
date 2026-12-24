@@ -21,10 +21,14 @@ uvicorn stellar_ai.app:app --reload   # http://127.0.0.1:8000/docs
 ## Contract events
 
 `GET /api/v1/contracts/{contract_id}/events?start_ledger=100&limit=50` fetches
-Soroban `getEvents` data and decodes it with `stellar-sdk`. The official
-`stellar-sdk` package is a runtime dependency used for local XDR decoding; the
-service talks to RPC through its own client, and tests inject fake RPC responses
-without touching the network.
+Soroban `getEvents` data and decodes it with `stellar-sdk`. Add
+`&use_spec=true` (or `&spec=<base64-wasm-or-sep48-xdr>`) to fetch and cache the
+contract's SEP-48 `ContractSpec` (`STELLAR_AI_SPEC_CACHE_TTL_SECONDS`, default
+`300`) and decode positional event topics/bodies into `named_topics` and
+`named_value`; missing or unparseable specs fall back cleanly to generic
+decoding. The official `stellar-sdk` package is a runtime dependency used for
+local XDR decoding; the service talks to RPC through its own client, and tests
+inject fake RPC responses without touching the network.
 
 ## Test / lint
 

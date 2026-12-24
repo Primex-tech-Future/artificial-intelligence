@@ -30,7 +30,13 @@ from .schemas import (
     PaymentAnalysis,
     WhaleAlert,
 )
-from .stellar import HorizonClient, SorobanRpcClient, StellarClientError
+from .stellar import (
+    ContractSpecCache,
+    HorizonClient,
+    SorobanRpcClient,
+    StellarClientError,
+    resolve_contract_spec,
+)
 from .stellar import events as stellar_events
 
 
@@ -60,6 +66,8 @@ def create_app(
     )
 
     app = FastAPI(title="Stellar AI", version="0.1.0")
+    spec_cache = ContractSpecCache(ttl_seconds=settings.spec_cache_ttl_seconds)
+    app.state.spec_cache = spec_cache
 
     # Add the rate limiter first so the request-id/logging middleware wraps it
     # and 429 responses still carry X-Request-ID.
@@ -129,16 +137,34 @@ def create_app(
             )
         return {"status": "ready", "network": net}
 
-    def decode_contract_events(agent, contract_id: str, start_ledger: int, limit: int):
+    def decode_contract_events(
+        agent,
+        contract_id: str,
+        start_ledger: int,
+        limit: int,
+        *,
+        network: str = "",
+        use_spec: bool = False,
+        spec_override: str | None = None,
+    ):
         result = agent.soroban.get_events(start_ledger, [contract_id], limit)
-        decoded = stellar_events.decode_events(result, [contract_id])
+        resolved_spec = None
+        if use_spec or spec_override is not None:
+            resolved_spec = resolve_contract_spec(
+                agent.soroban,
+                contract_id,
+                spec=spec_override,
+                cache=spec_cache,
+                namespace=network or agent.soroban.url,
+            )
+        decoded = stellar_events.decode_events(result, [contract_id], spec=resolved_spec)
         metrics = analyzers.build_event_metrics(
             decoded,
             contract_id=contract_id,
             start_ledger=start_ledger,
             latest_ledger=stellar_events.latest_ledger_from_result(result),
         )
-        return decoded, metrics
+        return decoded, metrics, resolved_spec is not None
 
     api = APIRouter(prefix="/api/v1", dependencies=[Depends(require_api_key)])
 
@@ -159,6 +185,14 @@ def create_app(
         ),
         limit: str = Query(default="100", description="Maximum events to return (1-200)."),
         network: str | None = Query(default=None),
+        use_spec: bool = Query(
+            default=False,
+            description="Decode event topics and payloads using the contract's SEP-48 spec.",
+        ),
+        spec: str | None = Query(
+            default=None,
+            description="Optional base64 contract Wasm or SEP-48 spec XDR override.",
+        ),
     ) -> ContractEventsResponse:
         try:
             contract = stellar_events.validate_contract_id(contract_id)
@@ -181,15 +215,24 @@ def create_app(
         if not 1 <= parsed_limit <= 200:
             raise HTTPException(status_code=400, detail="limit must be between 1 and 200")
 
-        agent, _net = build_agent(network)
+        agent, net = build_agent(network)
         try:
-            decoded, metrics = decode_contract_events(agent, contract, start, parsed_limit)
+            decoded, metrics, spec_used = decode_contract_events(
+                agent,
+                contract,
+                start,
+                parsed_limit,
+                network=net,
+                use_spec=use_spec,
+                spec_override=spec,
+            )
         except StellarClientError as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
         return ContractEventsResponse(
             contract_id=contract,
             start_ledger=start,
             latest_ledger=metrics["latest_ledger"],
+            spec_used=spec_used,
             summary=analyzers.summarise_events(metrics),
             events=[ContractEvent(**event.as_dict()) for event in decoded],
         )
@@ -246,8 +289,14 @@ def create_app(
                         detail="start_ledger must be a positive integer",
                     )
 
-                _decoded, event_metrics = decode_contract_events(
-                    agent, contract, start_ledger, request.event_limit
+                _decoded, event_metrics, _spec_used = decode_contract_events(
+                    agent,
+                    contract,
+                    start_ledger,
+                    request.event_limit,
+                    network=net,
+                    use_spec=request.use_spec,
+                    spec_override=request.spec,
                 )
                 context = analyzers.summarise_events(event_metrics)
 

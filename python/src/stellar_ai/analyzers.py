@@ -457,12 +457,20 @@ def build_event_metrics(
     event_counts: Counter[str] = Counter()
     contract_counts: Counter[str] = Counter()
     ledger_counts: Counter[int] = Counter()
+    named_fields: dict[str, list[str]] = {}
     failed_decodes = 0
+    spec_decoded_events = 0
 
     for event in items:
         if _event_field(event, "decode_error"):
             failed_decodes += 1
-        event_counts[_event_field(event, "event_name") or "unknown"] += 1
+        name = _event_field(event, "event_name") or "unknown"
+        event_counts[name] += 1
+        named_val = _event_field(event, "named_value")
+        if isinstance(named_val, dict):
+            spec_decoded_events += 1
+            if named_val and name not in named_fields:
+                named_fields[name] = list(named_val.keys())
         contract_counts[_event_field(event, "contract_id") or "unknown"] += 1
         ledger = _event_field(event, "ledger")
         if isinstance(ledger, int) and not isinstance(ledger, bool):
@@ -490,8 +498,10 @@ def build_event_metrics(
         "latest_ledger_seen": latest_seen,
         "total_events": total,
         "decoded_events": total - failed_decodes,
+        "spec_decoded_events": spec_decoded_events,
         "failed_decodes": failed_decodes,
         "event_counts": dict(sorted(event_counts.items())),
+        "named_fields": dict(sorted(named_fields.items())),
         "contract_counts": dict(sorted(contract_counts.items())),
         "ledger_range": ledger_range,
         "events_per_ledger": per_ledger,
@@ -542,6 +552,13 @@ def summarise_events(metrics) -> str:
     if event_counts:
         rendered = ", ".join(f"{name}={count}" for name, count in event_counts.items())
         parts.append(f"Event types: {rendered}.")
+
+    named_fields = metrics.get("named_fields") or {}
+    if named_fields:
+        rendered_fields = "; ".join(
+            f"{name}({', '.join(fields)})" for name, fields in named_fields.items()
+        )
+        parts.append(f"Named fields: {rendered_fields}.")
 
     parts.append(f"Failed XDR decodes: {metrics.get('failed_decodes', 0)}.")
     if latest is not None:

@@ -52,6 +52,15 @@ class SorobanRpcClient:
 
         return self.latest_ledger()
 
+    def get_ledger_entries(self, keys: list[str] | str) -> dict | None:
+        """Fetch ledger entries for base64-encoded ``LedgerKey`` XDR strings."""
+
+        key_list = [keys] if isinstance(keys, str) else list(keys)
+        cleaned = [key.strip() for key in key_list if isinstance(key, str) and key.strip()]
+        if not cleaned or len(cleaned) != len(key_list):
+            raise ValueError("keys must be a non-empty list of base64 LedgerKey strings")
+        return self._call("getLedgerEntries", {"keys": cleaned})
+
     def get_events(
         self,
         start_ledger: int,

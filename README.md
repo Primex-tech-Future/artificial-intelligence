@@ -134,8 +134,20 @@ hash, decoded topics/value, and the raw event as a fallback when a payload
 cannot be decoded. `limit` is capped at 200; invalid contract ids or ledger
 parameters return `400`, RPC failures return `502`.
 
-`POST /api/v1/chat` accepts optional `contract_id` and `start_ledger` fields; when
-supplied, the decoded event summary is added to the prompt as context. Existing
+Pass `?use_spec=true` (or `?spec=<base64-wasm-or-sep48-xdr>`) to resolve the
+deployed contract's SEP-48 specification via Soroban RPC `getLedgerEntries`
+(`contract instance -> wasm -> ContractSpec`) and populate `named_topics`,
+`named_value`, and `spec_decoded` on matching events (for example naming escrow
+fields `order_id`, `buyer`, `seller`, `token`, `amount`). Specs are cached in
+memory per contract and network for `STELLAR_AI_SPEC_CACHE_TTL_SECONDS`
+(default `300` seconds; `0` disables caching). Limitations: Stellar Asset
+Contracts (which have no Wasm executable), archived or unknown contracts, and
+contracts compiled without a `contractspecv0` section automatically fall back
+to generic `SCVal` decoding without failing the request.
+
+`POST /api/v1/chat` accepts optional `contract_id`, `start_ledger`, `use_spec`,
+and `spec` fields; when supplied, the decoded event summary (including spec
+field names when available) is added to the prompt as context. Existing
 network-only chat requests are unchanged.
 
 Verified against the testnet escrow `CBBWLHEI3HUBZOVHCKSYGARLRGZYQ4VZCHYBYAIQN2A727J3COI7LMOQ`:
