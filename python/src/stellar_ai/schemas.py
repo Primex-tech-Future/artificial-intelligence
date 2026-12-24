@@ -97,6 +97,8 @@ class ChatRequest(BaseModel):
     contract_id: str | None = None
     start_ledger: int | None = None
     event_limit: int = Field(default=50, ge=1, le=200)
+    use_spec: bool = False
+    spec: str | None = None
 
 
 class ChatResponse(BaseModel):
@@ -114,6 +116,9 @@ class ContractEvent(BaseModel):
     tx_hash: str | None = None
     topics: list[Any] = Field(default_factory=list)
     value: Any = None
+    named_topics: dict[str, Any] | None = None
+    named_value: dict[str, Any] | None = None
+    spec_decoded: bool = False
     decoded: bool = True
     decode_error: str | None = None
     raw: dict[str, Any] = Field(default_factory=dict)
@@ -123,6 +128,7 @@ class ContractEventsResponse(BaseModel):
     contract_id: str
     start_ledger: int
     latest_ledger: int | None = None
+    spec_used: bool = False
     summary: str
     events: list[ContractEvent] = Field(default_factory=list)
 

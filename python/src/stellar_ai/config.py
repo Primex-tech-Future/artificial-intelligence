@@ -76,6 +76,8 @@ class Settings(BaseSettings):
     rate_limit_window_seconds: float = Field(default=60.0, gt=0)
     # "text" (human friendly) or "json" (structured).
     log_format: str = "text"
+    # TTL (seconds) for cached SEP-48 contract specifications (0 disables caching).
+    spec_cache_ttl_seconds: float = Field(default=300.0, ge=0)
 
     # Optional endpoint overrides (otherwise the per-network defaults are used).
     horizon_url: str | None = None

@@ -4,6 +4,16 @@ All notable changes to this project are documented here. This project follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Spec-aware Soroban contract-event decoding (`?use_spec=true` and `?spec=...`
+  override on `GET /api/v1/contracts/{id}/events` and `POST /api/v1/chat`),
+  fetching SEP-48 `ContractSpec` entries via `getLedgerEntries` with an
+  in-memory TTL cache (`STELLAR_AI_SPEC_CACHE_TTL_SECONDS`) and automatic
+  fallback to generic `SCVal` decoding.
+
 ## [0.1.0] - 2026-10-21
 
 ### Added
