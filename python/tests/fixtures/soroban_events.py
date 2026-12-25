@@ -29,6 +29,9 @@ VALUE_RELEASED = (
 INVALID_XDR = "not-valid-xdr!!"
 
 
+_LEDGER_EVENT_COUNTERS: dict[int, int] = {}
+
+
 def event(
     *,
     name: str,
@@ -42,13 +45,16 @@ def event(
     topics = [topic]
     if extra_topic:
         topics.append(extra_topic)
+    index = _LEDGER_EVENT_COUNTERS.get(ledger, 0) + 1
+    _LEDGER_EVENT_COUNTERS[ledger] = index
+    event_id = f"{ledger:010d}-{index:010d}"
     return {
         "type": "contract",
         "ledger": ledger,
         "ledgerClosedAt": "2026-01-01T00:00:00Z",
         "contractId": contract_id,
-        "id": f"{ledger:010d}-0000000001",
-        "pagingToken": f"{ledger:010d}-0000000001",
+        "id": event_id,
+        "pagingToken": event_id,
         "inSuccessfulContractCall": True,
         "txHash": tx_hash,
         "topic": topics,
@@ -91,3 +97,23 @@ MALFORMED_EVENT = event(
 
 EVENTS = [CREATED_EVENT, FUNDED_EVENT, RELEASED_EVENT]
 EVENTS_RESULT = {"events": EVENTS, "latestLedger": 105, "oldestLedger": 90}
+
+# Two ordered pages for cursor-based pagination: page 2 starts after the last
+# paging token of page 1, so traversing both yields every event exactly once.
+PAGE_1_EVENTS = [CREATED_EVENT, FUNDED_EVENT]
+PAGE_2_EVENTS = [RELEASED_EVENT]
+PAGE_1_CURSOR = FUNDED_EVENT["pagingToken"]
+PAGE_2_CURSOR = RELEASED_EVENT["pagingToken"]
+PAGE_1_RESULT = {
+    "events": PAGE_1_EVENTS,
+    "latestLedger": 105,
+    "oldestLedger": 90,
+    "cursor": PAGE_1_CURSOR,
+}
+PAGE_2_RESULT = {
+    "events": PAGE_2_EVENTS,
+    "latestLedger": 105,
+    "oldestLedger": 90,
+    "cursor": PAGE_2_CURSOR,
+}
+PAGINATED_RESULTS = {None: PAGE_1_RESULT, PAGE_1_CURSOR: PAGE_2_RESULT}

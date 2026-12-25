@@ -10,7 +10,12 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
-from fixtures.soroban_events import EVENTS, EVENTS_RESULT, MALFORMED_EVENT
+from fixtures.soroban_events import (
+    EVENTS,
+    EVENTS_RESULT,
+    MALFORMED_EVENT,
+    PAGINATED_RESULTS,
+)
 
 from stellar_ai.app import create_app
 from stellar_ai.config import Settings
@@ -103,10 +108,11 @@ def fake_rpc_factory(
     error: bool = False,
     events: list[dict] | None = None,
     events_error: bool = False,
+    events_pages: dict[str | None, dict] | None = None,
     latest_ledger: int = 100,
 ):
     def factory(url: str) -> SorobanRpcClient:
-        def rpc_call(method: str, _params: dict | None):
+        def rpc_call(method: str, params: dict | None):
             if error:
                 raise StellarClientError("rpc unreachable")
             if method == "getHealth":
@@ -114,7 +120,14 @@ def fake_rpc_factory(
             if method == "getEvents":
                 if events_error:
                     raise StellarClientError("events unavailable")
-                result = dict(EVENTS_RESULT if events is None else {"events": events})
+                if events_pages is not None:
+                    cursor = (params or {}).get("cursor")
+                    page = events_pages.get(cursor)
+                    if page is None:
+                        return {"events": [], "latestLedger": latest_ledger}
+                    result = dict(page)
+                else:
+                    result = dict(EVENTS_RESULT if events is None else {"events": events})
                 result.setdefault("latestLedger", latest_ledger)
                 return result
             return {"sequence": latest_ledger}
@@ -226,6 +239,17 @@ def malformed_events_client(settings, provider) -> TestClient:
         settings,
         horizon_factory=fake_horizon_factory(),
         rpc_factory=fake_rpc_factory(events=[MALFORMED_EVENT]),
+        provider=provider,
+    )
+    return TestClient(app)
+
+
+@pytest.fixture()
+def paginated_events_client(settings, provider) -> TestClient:
+    app = create_app(
+        settings,
+        horizon_factory=fake_horizon_factory(),
+        rpc_factory=fake_rpc_factory(events_pages=PAGINATED_RESULTS, latest_ledger=105),
         provider=provider,
     )
     return TestClient(app)

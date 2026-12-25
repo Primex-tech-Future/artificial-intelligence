@@ -99,6 +99,27 @@ def extract_events(result: object) -> list[dict]:
     return [event for event in events if isinstance(event, dict)]
 
 
+def next_cursor_from_result(result: object) -> str | None:
+    """Return the cursor to continue pagination from a ``getEvents`` result.
+
+    Prefers the top-level ``cursor`` field; falls back to the last event's
+    ``pagingToken`` for RPC responses that omit it.
+    """
+
+    if not isinstance(result, dict):
+        return None
+    cursor = result.get("cursor")
+    if isinstance(cursor, str) and cursor:
+        return cursor
+    events = extract_events(result)
+    if not events:
+        return None
+    paging_token = events[-1].get("pagingToken")
+    if isinstance(paging_token, str) and paging_token:
+        return paging_token
+    return None
+
+
 @dataclass(frozen=True)
 class DecodedEvent:
     """Typed, JSON-friendly summary of a single contract event."""

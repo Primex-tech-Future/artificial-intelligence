@@ -26,6 +26,10 @@ Soroban `getEvents` data and decodes it with `stellar-sdk`. The official
 service talks to RPC through its own client, and tests inject fake RPC responses
 without touching the network.
 
+For cursor pagination, pass either `start_ledger` or `cursor` (not both; both
+return `400`). Responses include `next_cursor`; request the next page with
+`?cursor=<next_cursor>&limit=...` and repeat until `events` is empty.
+
 ## Test / lint
 
 ```bash

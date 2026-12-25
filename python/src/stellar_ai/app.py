@@ -129,16 +129,29 @@ def create_app(
             )
         return {"status": "ready", "network": net}
 
-    def decode_contract_events(agent, contract_id: str, start_ledger: int, limit: int):
-        result = agent.soroban.get_events(start_ledger, [contract_id], limit)
+    def decode_contract_events(
+        agent,
+        contract_id: str,
+        start_ledger: int | None,
+        limit: int,
+        cursor: str | None = None,
+    ):
+        result = agent.soroban.get_events(start_ledger, [contract_id], limit, cursor=cursor)
         decoded = stellar_events.decode_events(result, [contract_id])
+        latest_ledger = stellar_events.latest_ledger_from_result(result)
+        metric_start_ledger = start_ledger
+        if metric_start_ledger is None:
+            event_ledgers = [
+                event.ledger for event in decoded if getattr(event, "ledger", None) is not None
+            ]
+            metric_start_ledger = min(event_ledgers) if event_ledgers else (latest_ledger or 0)
         metrics = analyzers.build_event_metrics(
             decoded,
             contract_id=contract_id,
-            start_ledger=start_ledger,
-            latest_ledger=stellar_events.latest_ledger_from_result(result),
+            start_ledger=metric_start_ledger,
+            latest_ledger=latest_ledger,
         )
-        return decoded, metrics
+        return decoded, metrics, stellar_events.next_cursor_from_result(result)
 
     api = APIRouter(prefix="/api/v1", dependencies=[Depends(require_api_key)])
 
@@ -157,6 +170,10 @@ def create_app(
         start_ledger: str | None = Query(
             default=None, description="Starting ledger (positive integer)."
         ),
+        cursor: str | None = Query(
+            default=None,
+            description="Pagination cursor from a previous response's next_cursor.",
+        ),
         limit: str = Query(default="100", description="Maximum events to return (1-200)."),
         network: str | None = Query(default=None),
     ) -> ContractEventsResponse:
@@ -165,14 +182,27 @@ def create_app(
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-        try:
-            start = int(start_ledger) if start_ledger is not None else None
-        except (TypeError, ValueError) as exc:
+        if cursor is not None and start_ledger is not None:
             raise HTTPException(
-                status_code=400, detail="start_ledger must be a positive integer"
-            ) from exc
-        if start is None or start < 1:
-            raise HTTPException(status_code=400, detail="start_ledger must be a positive integer")
+                status_code=400,
+                detail="cursor and start_ledger are mutually exclusive",
+            )
+
+        start: int | None = None
+        cursor_value: str | None = None
+        if cursor is not None:
+            cursor_value = cursor.strip()
+            if not cursor_value:
+                raise HTTPException(status_code=400, detail="cursor must be a non-empty string")
+        else:
+            try:
+                start = int(start_ledger) if start_ledger is not None else None
+            except (TypeError, ValueError) as exc:
+                raise HTTPException(
+                    status_code=400, detail="start_ledger must be a positive integer"
+                ) from exc
+            if start is None or start < 1:
+                raise HTTPException(status_code=400, detail="start_ledger or cursor is required")
 
         try:
             parsed_limit = int(limit)
@@ -183,13 +213,18 @@ def create_app(
 
         agent, _net = build_agent(network)
         try:
-            decoded, metrics = decode_contract_events(agent, contract, start, parsed_limit)
+            decoded, metrics, next_cursor = decode_contract_events(
+                agent, contract, start, parsed_limit, cursor=cursor_value
+            )
         except StellarClientError as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         return ContractEventsResponse(
             contract_id=contract,
             start_ledger=start,
             latest_ledger=metrics["latest_ledger"],
+            next_cursor=next_cursor,
             summary=analyzers.summarise_events(metrics),
             events=[ContractEvent(**event.as_dict()) for event in decoded],
         )
@@ -246,7 +281,7 @@ def create_app(
                         detail="start_ledger must be a positive integer",
                     )
 
-                _decoded, event_metrics = decode_contract_events(
+                _decoded, event_metrics, _next_cursor = decode_contract_events(
                     agent, contract, start_ledger, request.event_limit
                 )
                 context = analyzers.summarise_events(event_metrics)

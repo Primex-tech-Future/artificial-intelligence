@@ -121,8 +121,9 @@ class ContractEvent(BaseModel):
 
 class ContractEventsResponse(BaseModel):
     contract_id: str
-    start_ledger: int
+    start_ledger: int | None = None
     latest_ledger: int | None = None
+    next_cursor: str | None = None
     summary: str
     events: list[ContractEvent] = Field(default_factory=list)
 

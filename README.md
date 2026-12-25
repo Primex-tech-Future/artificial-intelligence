@@ -99,7 +99,7 @@ const status = await client.networkStatus("testnet");
 | `GET` | `/health` | no | Liveness probe. |
 | `GET` | `/ready` | no | Readiness probe (checks Horizon + RPC). |
 | `GET` | `/api/v1/network/status?network=testnet` | yes | Latest ledger / node health and ledger-series anomalies. |
-| `GET` | `/api/v1/contracts/{contract_id}/events?start_ledger=...&limit=...` | yes | Decode and summarise Soroban contract events. |
+| `GET` | `/api/v1/contracts/{contract_id}/events?start_ledger=...\|cursor=...&limit=...` | yes | Decode and summarise Soroban contract events (cursor paginated). |
 | `POST` | `/api/v1/analyze` | yes | Recompute metrics, flags and a grounded summary. |
 | `POST` | `/api/v1/chat` | yes | Natural-language query through an agent. |
 
@@ -133,6 +133,19 @@ The response includes the event name (first topic), contract id, ledger, tx
 hash, decoded topics/value, and the raw event as a fallback when a payload
 cannot be decoded. `limit` is capped at 200; invalid contract ids or ledger
 parameters return `400`, RPC failures return `502`.
+
+The endpoint is cursor paginated. Supply exactly one of `start_ledger` (for the
+first page) or `cursor` (from a previous response); supplying both returns
+`400`. Each response includes `next_cursor` and `latest_ledger`. Traverse until
+exhausted by following `next_cursor` while events are still returned:
+
+```bash
+# First page
+curl -s "http://127.0.0.1:8000/api/v1/contracts/CCONTRACT/events?start_ledger=100&limit=200"
+# {"events": [...], "next_cursor": "0000000101-0000000001", "latest_ledger": 105, ...}
+# Next page (repeat with each returned next_cursor until events is empty)
+curl -s "http://127.0.0.1:8000/api/v1/contracts/CCONTRACT/events?cursor=0000000101-0000000001&limit=200"
+```
 
 `POST /api/v1/chat` accepts optional `contract_id` and `start_ledger` fields; when
 supplied, the decoded event summary is added to the prompt as context. Existing
