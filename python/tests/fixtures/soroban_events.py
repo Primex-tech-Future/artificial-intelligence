@@ -29,6 +29,9 @@ VALUE_RELEASED = (
 INVALID_XDR = "not-valid-xdr!!"
 
 
+_LEDGER_EVENT_COUNTERS: dict[int, int] = {}
+
+
 def event(
     *,
     name: str,
@@ -42,13 +45,16 @@ def event(
     topics = [topic]
     if extra_topic:
         topics.append(extra_topic)
+    index = _LEDGER_EVENT_COUNTERS.get(ledger, 0) + 1
+    _LEDGER_EVENT_COUNTERS[ledger] = index
+    event_id = f"{ledger:010d}-{index:010d}"
     return {
         "type": "contract",
         "ledger": ledger,
         "ledgerClosedAt": "2026-01-01T00:00:00Z",
         "contractId": contract_id,
-        "id": f"{ledger:010d}-0000000001",
-        "pagingToken": f"{ledger:010d}-0000000001",
+        "id": event_id,
+        "pagingToken": event_id,
         "inSuccessfulContractCall": True,
         "txHash": tx_hash,
         "topic": topics,

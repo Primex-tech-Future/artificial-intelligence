@@ -69,7 +69,7 @@ def test_decode_events_handles_bad_results():
 
 def test_next_cursor_from_result():
     assert events.next_cursor_from_result({"cursor": "c-1"}) == "c-1"
-    assert events.next_cursor_from_result(EVENTS_RESULT) == "0000000101-0000000001"
+    assert events.next_cursor_from_result(EVENTS_RESULT) == "0000000101-0000000002"
     assert events.next_cursor_from_result({"events": [], "cursor": ""}) is None
     assert events.next_cursor_from_result({"events": [{"pagingToken": ""}]}) is None
     assert events.next_cursor_from_result({"events": "nope"}) is None
@@ -169,7 +169,7 @@ def test_endpoint_returns_decoded_events(events_client):
     assert body["events"][0]["event_name"] == "created"
     assert body["events"][0]["value"]["name"] == "Token"
     assert body["events"][0]["decoded"] is True
-    assert body["next_cursor"] == "0000000101-0000000001"
+    assert body["next_cursor"] == "0000000101-0000000002"
     assert "3 Soroban contract events" in body["summary"]
 
 
@@ -231,7 +231,7 @@ def test_endpoint_cursor_pagination_has_no_gaps_or_duplicates(paginated_events_c
     assert [event["event_name"] for event in second_body["events"]] == ["released"]
 
     combined = first_body["events"] + second_body["events"]
-    assert [event["tx_hash"] for event in combined] == [event["tx_hash"] for event in EVENTS]
+    assert [event["tx_hash"] for event in combined] == [event["txHash"] for event in EVENTS]
     assert len({event["tx_hash"] for event in combined}) == len(EVENTS)
 
     exhausted = paginated_events_client.get(base, params={"cursor": second_body["next_cursor"]})
