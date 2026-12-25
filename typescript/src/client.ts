@@ -4,6 +4,8 @@ import type {
   ChatRequest,
   ChatResponse,
   ClientOptions,
+  ContractViewRequest,
+  ContractViewResponse,
   HealthResponse,
   NetworkStatus,
 } from "./types.js";
@@ -85,6 +87,18 @@ export class AiClient {
 
   chat(request: ChatRequest): Promise<ChatResponse> {
     return this.request<ChatResponse>("/api/v1/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(request),
+    });
+  }
+
+  readContractView(
+    contractId: string,
+    request: ContractViewRequest,
+  ): Promise<ContractViewResponse> {
+    const encodedId = encodeURIComponent(contractId);
+    return this.request<ContractViewResponse>(`/api/v1/contracts/${encodedId}/view`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(request),

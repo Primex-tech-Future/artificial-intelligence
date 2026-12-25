@@ -156,4 +156,26 @@ describe("AiClient", () => {
     const call = fetchMock.mock.calls[0];
     expect(JSON.parse(String(call?.[1]?.body))).toEqual(request);
   });
+
+  it("POSTs readContractView requests and decodes results", async () => {
+    const contractId = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
+      jsonResponse({
+        contract_id: contractId,
+        function_name: "balance",
+        network: "testnet",
+        result: 4200,
+        latest_ledger: 120,
+      }),
+    );
+    const client = clientWith(fetchMock as unknown as typeof fetch);
+    const res = await client.readContractView(contractId, {
+      function_name: "balance",
+      args: ["GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN7"],
+    });
+    expect(res.result).toBe(4200);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      `http://localhost:8000/api/v1/contracts/${contractId}/view`,
+    );
+  });
 });

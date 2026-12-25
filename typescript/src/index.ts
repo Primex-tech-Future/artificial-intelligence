@@ -5,6 +5,8 @@ export type {
   ChatRequest,
   ChatResponse,
   ClientOptions,
+  ContractViewRequest,
+  ContractViewResponse,
   HealthResponse,
   NetworkStatus,
 } from "./types.js";

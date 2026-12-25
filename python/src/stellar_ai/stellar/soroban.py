@@ -93,3 +93,10 @@ class SorobanRpcClient:
         if xdr_format:
             params["xdrFormat"] = xdr_format
         return self._call("getEvents", params)
+
+    def simulate_transaction(self, transaction_xdr: str) -> dict | None:
+        """Simulate a base64-encoded transaction envelope via ``simulateTransaction``."""
+
+        if not isinstance(transaction_xdr, str) or not transaction_xdr.strip():
+            raise ValueError("transaction_xdr must be a non-empty base64 XDR string")
+        return self._call("simulateTransaction", {"transaction": transaction_xdr.strip()})

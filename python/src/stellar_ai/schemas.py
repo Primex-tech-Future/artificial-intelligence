@@ -97,6 +97,8 @@ class ChatRequest(BaseModel):
     contract_id: str | None = None
     start_ledger: int | None = None
     event_limit: int = Field(default=50, ge=1, le=200)
+    view_function: str | None = None
+    view_args: list[Any] = Field(default_factory=list)
 
 
 class ChatResponse(BaseModel):
@@ -125,6 +127,21 @@ class ContractEventsResponse(BaseModel):
     latest_ledger: int | None = None
     summary: str
     events: list[ContractEvent] = Field(default_factory=list)
+
+
+class ContractViewRequest(BaseModel):
+    function_name: str = Field(min_length=1, max_length=64)
+    args: list[Any] = Field(default_factory=list)
+    network: str | None = None
+
+
+class ContractViewResponse(BaseModel):
+    contract_id: str
+    function_name: str
+    network: str
+    result: Any = None
+    return_xdr: str | None = None
+    latest_ledger: int | None = None
 
 
 class HealthResponse(BaseModel):
