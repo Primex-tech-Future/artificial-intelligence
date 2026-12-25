@@ -136,21 +136,15 @@ def create_app(
         limit: int,
         cursor: str | None = None,
     ):
-        result = agent.soroban.get_events(
-            start_ledger, [contract_id], limit, cursor=cursor
-        )
+        result = agent.soroban.get_events(start_ledger, [contract_id], limit, cursor=cursor)
         decoded = stellar_events.decode_events(result, [contract_id])
         latest_ledger = stellar_events.latest_ledger_from_result(result)
         metric_start_ledger = start_ledger
         if metric_start_ledger is None:
             event_ledgers = [
-                event.ledger
-                for event in decoded
-                if getattr(event, "ledger", None) is not None
+                event.ledger for event in decoded if getattr(event, "ledger", None) is not None
             ]
-            metric_start_ledger = (
-                min(event_ledgers) if event_ledgers else (latest_ledger or 0)
-            )
+            metric_start_ledger = min(event_ledgers) if event_ledgers else (latest_ledger or 0)
         metrics = analyzers.build_event_metrics(
             decoded,
             contract_id=contract_id,
