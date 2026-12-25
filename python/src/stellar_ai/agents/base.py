@@ -8,9 +8,11 @@ ask the configured provider.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from .. import analyzers
 from ..llm.provider import LLMProvider
+from ..stellar import contract_view
 from ..stellar.horizon import HorizonClient
 from ..stellar.soroban import SorobanRpcClient
 
@@ -77,6 +79,28 @@ class StellarInsightAgent:
             threshold=threshold,
             limit=limit,
         )
+
+    def read_contract_view(
+        self,
+        contract_id: str,
+        function_name: str,
+        args: list[Any] | None = None,
+        *,
+        network: str = "testnet",
+    ) -> dict[str, Any]:
+        """Simulate a read-only Soroban contract view function and decode its return value."""
+
+        tx_xdr = contract_view.build_view_transaction_xdr(
+            contract_id, function_name, args, network=network
+        )
+        sim_result = self.soroban.simulate_transaction(tx_xdr)
+        outcome = contract_view.parse_simulation_result(
+            sim_result,
+            contract_id=contract_id.strip(),
+            function_name=function_name.strip(),
+            network=network,
+        )
+        return outcome.as_dict()
 
     def answer(
         self,

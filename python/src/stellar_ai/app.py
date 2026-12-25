@@ -25,6 +25,8 @@ from .schemas import (
     ChatResponse,
     ContractEvent,
     ContractEventsResponse,
+    ContractViewRequest,
+    ContractViewResponse,
     HealthResponse,
     NetworkStatus,
     PaymentAnalysis,
@@ -194,6 +196,22 @@ def create_app(
             events=[ContractEvent(**event.as_dict()) for event in decoded],
         )
 
+    @api.post("/contracts/{contract_id}/view", response_model=ContractViewResponse)
+    def contract_view_endpoint(
+        contract_id: str,
+        request: ContractViewRequest,
+    ) -> ContractViewResponse:
+        agent, net = build_agent(request.network)
+        try:
+            outcome = agent.read_contract_view(
+                contract_id, request.function_name, request.args, network=net
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except StellarClientError as exc:
+            raise HTTPException(status_code=502, detail=str(exc)) from exc
+        return ContractViewResponse(**outcome)
+
     @api.post("/analyze", response_model=AnalyzeResponse)
     def analyze(request: AnalyzeRequest) -> AnalyzeResponse:
         agent, net = build_agent(request.network)
@@ -250,6 +268,14 @@ def create_app(
                     agent, contract, start_ledger, request.event_limit
                 )
                 context = analyzers.summarise_events(event_metrics)
+                if request.view_function:
+                    try:
+                        view = agent.read_contract_view(
+                            contract, request.view_function, request.view_args, network=net
+                        )
+                    except ValueError as exc:
+                        raise HTTPException(status_code=400, detail=str(exc)) from exc
+                    context = f"{context}\nView {view['function_name']}(): {view['result']!r}"
 
             result = agent.answer(request.message, net, context=context)
         except StellarClientError as exc:

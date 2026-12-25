@@ -64,6 +64,21 @@ export interface ChatResponse {
   provider: string;
 }
 
+export interface ContractViewRequest {
+  function_name: string;
+  args?: unknown[];
+  network?: string;
+}
+
+export interface ContractViewResponse {
+  contract_id: string;
+  function_name: string;
+  network: string;
+  result: unknown;
+  return_xdr?: string | null;
+  latest_ledger?: number | null;
+}
+
 export interface HealthResponse {
   status: string;
   app: string;

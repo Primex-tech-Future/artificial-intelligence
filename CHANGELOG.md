@@ -4,6 +4,12 @@ All notable changes to this project are documented here. This project follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Soroban `simulateTransaction` client method, read-only contract view builder/decoder, `POST /api/v1/contracts/{contract_id}/view`, optional `view_function` grounding in `/api/v1/chat`, and TypeScript `AiClient.readContractView` (#18).
+
 ## [0.1.0] - 2026-10-21
 
 ### Added
